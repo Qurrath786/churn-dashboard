@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Customer Churn Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+body {
+  font-family: 'Segoe UI', sans-serif;
+  background: linear-gradient(to right, #eef2f3, #dbe9f4);
+  padding: 30px;
+}
+
+h1 {
+  margin-bottom: 30px;
+}
+
+.card {
+  background: white;
+  padding: 25px;
+  margin: 15px;
+  border-radius: 12px;
+  display: inline-block;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+  min-width: 250px;
+  transition: transform 0.2s ease;
+}
+
+.card:hover {
+  transform: translateY(-5px);
+}
+
+h2 {
+  margin: 10px 0 0 0;
+  font-size: 28px;
+}
+</style>
+</head>
+<body>
+
+<h1>📊 Customer Churn Dashboard</h1>
+
+<div class="card">
+  <h3>Total Customers</h3>
+  <h2 id="totalCustomers">--</h2>
+</div>
+
+<div class="card">
+  <h3>Churn Rate (%)</h3>
+  <h2 id="churnRate">--</h2>
+</div>
+<div class="card">
+  <h3>Monthly Revenue Lost</h3>
+  <h2 id="monthlyLoss">--</h2>
+</div>
+
+<div class="card">
+  <h3>Total Revenue Lost</h3>
+  <h2 id="totalLoss">--</h2>
+</div>
+
+<canvas id="contractChart" width="400" height="200"></canvas>
+
+<script>
+
+fetch("http://localhost:3000/api/overall-churn")
+  .then(res => res.json())
+  .then(data => {
+    document.getElementById("totalCustomers").innerText = data.totalCustomers;
+    document.getElementById("churnRate").innerText = data.churnRate.toFixed(2);
+  });
+  fetch("http://localhost:3000/api/revenue-loss")
+  .then(res => res.json())
+  .then(data => {
+    document.getElementById("monthlyLoss").innerText =
+      "₹ " + data.monthlyRevenueLost.toFixed(2);
+
+    document.getElementById("totalLoss").innerText =
+      "₹ " + data.totalRevenueLost.toFixed(2);
+  });
+
+fetch("http://localhost:3000/api/churn-by-contract")
+  .then(res => res.json())
+  .then(data => {
+
+    const labels = data.map(item => item.contractType);
+    const rates = data.map(item => item.churnRate);
+
+    new Chart(document.getElementById("contractChart"), {
+      type: "bar",
+      data: {
+        labels: labels,
+        datasets: [{
+          label: "Churn Rate by Contract (%)",
+          data: rates
+        }]
+      }
+    });
+
+  });
+
+</script>
+<div style="margin-top:40px; background:white; padding:25px; border-radius:12px;">
+<h2>Key Insights</h2>
+<ul>
+<li>Overall churn rate is 26.5%, indicating significant customer attrition.</li>
+<li>Month-to-month contracts show 42% churn rate — highest risk segment.</li>
+<li>Company loses ₹139K monthly due to churn.</li>
+<li>Long-term contracts dramatically reduce churn.</li>
+</ul>
+</div>
+</body>
+</html>
